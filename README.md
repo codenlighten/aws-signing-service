@@ -3,7 +3,8 @@
 A small API that signs SHA-256 digests with a secp256k1 key held in AWS KMS. It shows how to put a signing key behind
 AWS identity and permissions, in Terraform and TypeScript, with tests that need no AWS account.
 
-**Status:** tested locally; not yet run against a real AWS account.
+**Status:** run once on a real AWS account on 2026-11-27, then removed. [Results](#run-on-aws) below. Nothing is left
+running.
 
 ```
 caller ──SigV4──▶ API Gateway (IAM auth, throttled)
@@ -76,6 +77,27 @@ npm run verify-receipt -- receipt.json <public key hex>
 At the time of writing, AWS lists a KMS key at $1 a month, and signing with an elliptic-curve key at about $0.15 per
 10,000 requests, outside the free tier. The other services are billed by use and cost little at demonstration volume.
 Prices change and differ by region: check the AWS pricing pages before applying.
+
+## Run on AWS
+
+One run in `us-east-1`, commit `2cc9064`; the resources existed for about four minutes.
+
+| Check | Observed |
+|---|---|
+| `terraform apply`, then a second `plan` | 18 resources created; no changes |
+| `npm run live-check` | 14 of 14 pass: unsigned requests 403, signature verifies offline and is low-`s`, repeats and conflicts behave as described |
+| `kms:Sign` called directly by the account's root identity | refused (`AccessDenied`) |
+| The same identity granting itself signing (`kms:CreateGrant`) | refused |
+| IAM policy simulator on the function's role | digest signing allowed; raw messages, other algorithms, key deletion, item delete, update and scan denied |
+| Invoking the function directly with an invented identity | **it signed**, as "Limits" says |
+| 80 simultaneous requests | 73 answered, 7 throttled (`429`) |
+| Logs | access log names signed callers; no function errors |
+| CloudTrail event history | the successful `Sign` calls and the refused one appear within minutes |
+| Cold starts (3) | 252 to 339 ms initialisation; at most 105 MB of memory used in 85 invocations |
+| `terraform destroy` | 18 destroyed. The key waits 7 days before deletion; AWS keeps a backup of the deleted table for 35 days |
+
+Not tested there: two different callers (only one identity was used), and the role's limits by actually acting as the
+role.
 
 ## Tests and deliberate breaks
 
