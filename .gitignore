@@ -1,0 +1,11 @@
+node_modules/
+build/
+*.log
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+.env
+.iptrust/

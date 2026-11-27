@@ -1,0 +1,37 @@
+{
+  "name": "aws-signing-service",
+  "version": "0.1.0",
+  "description": "A small secp256k1 signing API on AWS: KMS, Lambda, API Gateway with IAM auth, DynamoDB receipts, Terraform.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "test": "node --test \"test/*.test.ts\"",
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node22 --format=cjs --legal-comments=eof --outfile=build/index.cjs",
+    "live-check": "node scripts/live-check.ts",
+    "verify-receipt": "node scripts/verify-receipt.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1178.0",
+    "@aws-sdk/client-kms": "^3.1178.0",
+    "@noble/curves": "^2.4.0"
+  },
+  "devDependencies": {
+    "@aws-crypto/sha256-js": "^5.2.0",
+    "@aws-sdk/credential-providers": "^3.1178.0",
+    "@eslint/js": "^10.0.1",
+    "@smithy/protocol-http": "^5.6.2",
+    "@smithy/signature-v4": "^5.7.5",
+    "@types/node": "^22.20.7",
+    "aws-sdk-client-mock": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
